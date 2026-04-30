@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English — Тренажёр</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { min-height: 100vh; background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%); font-family: sans-serif; color: #e2e8f0; padding: 16px; display: flex; align-items: flex-start; justify-content: center; }
+  #app { max-width: 640px; width: 100%; padding-top: 20px; }
+  .card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 28px; margin-bottom: 14px; }
+  h1 { font-size: 26px; font-weight: 700; color: #e2e8f0; margin-bottom: 6px; font-family: Georgia, serif; }
+  .subtitle { color: #94a3b8; font-size: 14px; margin-bottom: 28px; }
+  .section-label { color: #cbd5e1; font-size: 13px; margin-bottom: 12px; }
+  .count-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .count-btn { padding: 8px 18px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.1); background: transparent; color: #94a3b8; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+  .count-btn.active { border-color: #60a5fa; background: rgba(96,165,250,0.2); color: #60a5fa; }
+  .mode-row { display: flex; gap: 10px; margin-top: 16px; }
+  .mode-btn { flex: 1; padding: 14px 10px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.1); background: transparent; color: #94a3b8; cursor: pointer; font-size: 13px; font-weight: 700; line-height: 1.4; transition: all 0.2s; }
+  .mode-btn small { font-weight: 400; font-size: 11px; display: block; margin-top: 3px; }
+  .mode-btn.study.active { border-color: #60a5fa; background: rgba(96,165,250,0.2); color: #60a5fa; }
+  .mode-btn.exam.active { border-color: #f59e0b; background: rgba(245,158,11,0.2); color: #f59e0b; }
+  .start-btn { width: 100%; padding: 16px; border-radius: 14px; border: none; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+  .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; }
+  .btn-secondary { background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.15) !important; }
+  .hint { text-align: center; color: #475569; font-size: 13px; margin-top: 14px; }
+  .progress-bar { background: rgba(255,255,255,0.08); border-radius: 4px; height: 6px; margin-bottom: 22px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #60a5fa); border-radius: 4px; transition: width 0.4s; }
+  .progress-info { display: flex; justify-content: space-between; margin-bottom: 14px; }
+  .progress-info span { font-size: 13px; color: #64748b; }
+  .progress-info .score { color: #60a5fa; font-weight: 700; }
+  .qnum { color: #64748b; font-size: 12px; margin-bottom: 8px; font-weight: 600; }
+  .question-text { font-size: 16px; line-height: 1.6; color: #e2e8f0; font-family: Georgia, serif; }
+  .option-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: #cbd5e1; cursor: pointer; text-align: left; margin-bottom: 10px; font-size: 14px; line-height: 1.4; transition: all 0.2s; }
+  .option-btn:hover:not([disabled]) { background: rgba(255,255,255,0.08); }
+  .option-btn.selected { border-color: rgba(96,165,250,0.5); background: rgba(96,165,250,0.15); color: #93c5fd; }
+  .option-btn.correct { border-color: rgba(34,197,94,0.5); background: rgba(34,197,94,0.12); color: #86efac; }
+  .option-btn.wrong { border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.1); color: #fca5a5; }
+  .label-badge { min-width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .correct .label-badge { background: rgba(34,197,94,0.3); }
+  .wrong .label-badge { background: rgba(239,68,68,0.2); }
+  .selected .label-badge { background: rgba(96,165,250,0.3); }
+  .icon { margin-left: auto; flex-shrink: 0; font-size: 18px; }
+  .feedback { padding: 14px 18px; border-radius: 14px; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
+  .feedback.ok { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: #86efac; }
+  .feedback.bad { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+  .action-btn { width: 100%; padding: 16px; border-radius: 14px; border: none; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .action-btn:disabled { background: rgba(255,255,255,0.05); color: #4b5563; cursor: not-allowed; }
+  .result-center { text-align: center; }
+  .result-emoji { font-size: 60px; margin-bottom: 14px; }
+  .result-pct { font-size: 36px; font-weight: 800; margin-bottom: 4px; }
+  .result-label { font-size: 18px; color: #94a3b8; margin-bottom: 24px; }
+  .stats { display: flex; justify-content: center; gap: 28px; margin-bottom: 28px; }
+  .stat-val { font-size: 28px; font-weight: 700; }
+  .stat-lbl { font-size: 12px; color: #64748b; }
+  .stat-div { width: 1px; background: rgba(255,255,255,0.1); }
+  .result-btn { width: 100%; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; border: none; margin-bottom: 10px; }
+  .review-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .back-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); color: #94a3b8; border-radius: 10px; padding: 8px 16px; cursor: pointer; font-size: 14px; }
+  .nav-btns { display: flex; gap: 10px; margin-top: 14px; }
+  .nav-btn { flex: 1; padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; border: none; }
+  .nav-btn:disabled { background: rgba(255,255,255,0.05); color: #374151; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// correct = index of correct answer in opts array (0=a, 1=b, 2=c, 3=d)
+const questions = [
+  {n:200,q:"Choose the word with similar meaning. A handbag:",opts:["a purse","a waistcoat","braces","pantyhose"],ci:0},
+  {n:201,q:"What is the American English word for 'trousers'?",opts:["pants","a purse","tights","suspenders"],ci:0},
+  {n:202,q:"What is the American English word for 'pantyhose'?",opts:["tights","pants","a purse","suspenders"],ci:0},
+  {n:203,q:"What is the American English word for 'trainers'?",opts:["sneakers","pants","tights","suspenders"],ci:0},
+  {n:204,q:"A person who is paid to work for someone else:",opts:["An employee","An employer","A company","A salary"],ci:0},
+  {n:205,q:"A person or company that pays people to work for them:",opts:["An employer","An employee","A worker","A salary"],ci:0},
+  {n:206,q:"Most jobs need future employees to have certain ___:",opts:["qualifications","unemployment","to certificating","a nightgown"],ci:0},
+  {n:207,q:"The amount of time spent working that is full:",opts:["Full-time","Part-time","Overtime","Sometimes"],ci:0},
+  {n:208,q:"The phrase 'formal clothes' means:",opts:["Clothes for special events when casual clothes aren't OK","Inappropriate parties","Disloyal customers","Socially incorrect table manners for a particular situation"],ci:0},
+  {n:209,q:"The dress is business casual today. I think I'll wear my blue ___ and go to work:",opts:["polo shirt","nightgown","long-sleeve shirt with strong black jacket","present"],ci:0},
+  {n:210,q:"'A square peg in a round hole' means:",opts:["A person who is not suited for the job","A person who works hard and fits in perfectly","A person who enjoys trying new kinds of work","A person who has an office"],ci:0},
+  {n:211,q:"If something is 'urgent,' it ___ immediate attention:",opts:["needs","hires","votes","finds"],ci:0},
+  {n:212,q:"Choose the right synonym to the word 'breathtaking':",opts:["Spectacular","Disappointing","Exhausting","Overrated"],ci:0},
+  {n:213,q:"Choose the right synonym to the word 'disappointing':",opts:["A let-down","A must-see","Awesome","Foggy"],ci:0},
+  {n:214,q:"An ability that you have to learn, such as using a software program or driving:",opts:["a skill","a talent","experience","career ladder"],ci:0},
+  {n:215,q:"An ability that you seem to have been born with:",opts:["a talent","a skill","training","experience"],ci:0},
+  {n:216,q:"Time spent working at something, such as teaching:",opts:["experience","campfire","a talent","application"],ci:0},
+  {n:217,q:"Time spent learning how to do something and practicing it:",opts:["training","a skill","a talent","conservation"],ci:0},
+  {n:218,q:"The sunrise is 'supposed to' bring you good luck. It means that ___ bring you luck:",opts:["most people believe it will","it never","it didn't","it will be silly"],ci:0},
+  {n:219,q:"When she says she hopes Leon 'has a blast,' she means she hopes he ___:",opts:["Has a lot of fun","doesn't arrive late","Gets some rest","Finishes his work early"],ci:0},
+  {n:220,q:"A ___ is a formal event or ritual:",opts:["ceremony","campfire","calendar","celebrate"],ci:0},
+  {n:221,q:"Marriage vows are part of a wedding ___:",opts:["ceremony","celebrate","memorial","honeymoon"],ci:0},
+  {n:222,q:"A ceremony in which words and actions remind people of the importance of an event:",opts:["a commemoration","a celebration","a honeymoon","a ceremony"],ci:0},
+  {n:223,q:"An event, usually a happy one, in which people do something special to acknowledge a particular occasion:",opts:["a celebration","an outfit","to celebrate","a memorial"],ci:0},
+  {n:224,q:"'Appropriate' means:",opts:["Socially correct for a particular situation","Socially incorrect for a particular situation","Inappropriate table manners for everyday events","Socially ridiculous for other people"],ci:0},
+  {n:225,q:"Many countries have religious celebrations to remember ___ and ___ for family members who are no longer with them:",opts:["the dead / pray","fireworks / wish","the dead / sell","the dead / costumes"],ci:0},
+  {n:226,q:"Gladys plays the French horn and often has to march in ___ on national holidays:",opts:["parades","disaster","fireworks","concerts"],ci:0},
+  {n:227,q:"___ is a design or symbol which companies use to identify their product:",opts:["Logo","Advertisement","Advert","Slogan"],ci:0},
+  {n:228,q:"Something that 'makes all the difference in the world' is something that has a ___ impact:",opts:["huge","no","small","zero"],ci:0},
+  {n:229,q:"The company hired a contractor to ___ construction work on a new building:",opts:["perform","performance","utility","facility"],ci:0},
+  {n:230,q:"Choose the right variant. Jim, ___ I've known for years, is my best friend:",opts:["who","whose","which","what"],ci:0},
+  {n:231,q:"A: What are you doing this weekend? B: I'm hoping ___ my brother at his university if I can:",opts:["to visit","visit","visits","visiting"],ci:0},
+  {n:232,q:"Choose the right variant. I can't imagine ___ this pink dress:",opts:["wearing","to wear","wears","have wearing"],ci:0},
+  {n:233,q:"Mark would not have had that interview at QuickStart if he ___ a course in 3D printing:",opts:["had not taken","has not taken","did not takes","will take"],ci:0},
+  {n:234,q:"'I wasted a lot of money on something' means:",opts:["I didn't spend my money in a good way","I spent a lot of money for a good purpose","I saved a lot of money","I advertise my money"],ci:0},
+  {n:235,q:"'They advertise the heck out of it' means:",opts:["they advertise it a lot","they advertise it less than possible","they don't advertise it at all","they don't understand it"],ci:0},
+  {n:236,q:"'I didn't really see the point' means:",opts:["I didn't understand what was so good about it","I agreed completely with it","I thought it was very good","I was useful"],ci:0},
+  {n:237,q:"'I just fell for it' means:",opts:["I believed it easily","I ignored it completely","I was angry about it","I laughed at it"],ci:0},
+  {n:238,q:"'That's the kicker' means:",opts:["that's the surprising part","it has zero impact","that's the boring part","it is a bad luck"],ci:0},
+  {n:239,q:"You say 'On the plus side' to introduce an argument:",opts:["for something","fight against something","against something","don't agree with"],ci:0},
+  {n:240,q:"Choose the correct reported speech. 'Winter is coming,' he said:",opts:["He said that winter was coming","He said that winter is coming","He said that winter came","He told that winter was coming"],ci:0},
+  {n:241,q:"People celebrate the famous Rio Carnival by dressing up in the most colorful:",opts:["costumes","stops","pray","parades"],ci:0},
+  {n:242,q:"A group of people and institutions that make decisions and enact laws:",opts:["a government","a constitution","gang","an election"],ci:0},
+  {n:243,q:"If I don't pass the exam, I ___ it again in January:",opts:["will do","would have done","would did","would to did"],ci:0},
+  {n:244,q:"Complete the sentence. If they were Koreans, they ___ Chinese:",opts:["wouldn't speak","don't speak","won't speak","didn't speak"],ci:0},
+  {n:245,q:"Complete the sentence. If I ___ anywhere in the world, I ___ in Australia:",opts:["could / would live","will can / will live","will could / lived","would / live"],ci:0},
+  {n:246,q:"If I were bitten by a radioactive spider, I ___ a Spiderman:",opts:["would become","will became","would became","would becames"],ci:0},
+  {n:247,q:"If I had much money, I ___ a bigger house located next to a beautiful beach:",opts:["would buy","will buys","would have bought","would bought"],ci:0},
+  {n:248,q:"Be careful in these woods. There are some ___ in the forest:",opts:["itchy plants","quicksand","settled","bears"],ci:0},
+  {n:249,q:"A country in which a king or queen has a role in the government:",opts:["a monarchy","a democracy","a constitution","a legislature"],ci:0},
+  {n:250,q:"Complete the sentence. If she ___ enough money, she ___ around the world:",opts:["had / would travel","have / will traveled","would has / travel","will have / travel"],ci:0},
+  {n:251,q:"Choose the correct answer. 'I can't stand ___ celebrities complain about paparazzi':",opts:["hearing","to hear","heard","in hearing"],ci:0},
+  {n:252,q:"Would you buy one of those heavy blankets if they ___ so expensive?",opts:["weren't","would been","wasn't","wouldn't been"],ci:0},
+  {n:253,q:"If we ___ a self-driving car, we could take a nap on the way to work:",opts:["had","would haves","would has","would to had"],ci:0},
+  {n:254,q:"If someone ___ an improved app to take a picture of food, a lot of people would buy it:",opts:["invented","would invented","will invented","would invents"],ci:0},
+  {n:255,q:"Which of the following expressions shows disagreement?",opts:["To be honest, I have to disagree","I agree with you on that one","Actually, that's exactly what I think","I couldn't agree more"],ci:0},
+  {n:256,q:"A smart refrigerator is a ___ appliance connected to your smart phone:",opts:["high-tech","low-tech","extremely outdated","very old"],ci:0},
+  {n:257,q:"Using simple old traditional or mechanical technology:",opts:["Lo-tech","High-tech","Cutting edge","Ultra modern"],ci:0},
+  {n:258,q:"Using the very newest stage in the development of a product or process:",opts:["Cutting edge","Low tech","Very old","Discoveries"],ci:0},
+  {n:259,q:"Choose a discovery:",opts:["Gravity","Paper money","A wheel","A smart hairbrush"],ci:0},
+  {n:260,q:"Choose a discovery:",opts:["Penicillin","the printing press","paper money","the digital computer"],ci:0},
+  {n:261,q:"Who would you have called if you ___ a flat tire?",opts:["had gotten","gets","will got","gotten"],ci:0},
+  {n:262,q:"A person who studies human history and pre-history from what was left behind:",opts:["An archaeologist","A landscape designer","A surveyor","An inventor"],ci:0},
+  {n:263,q:"Scientists think this is a ___ of an animal that lived long ago:",opts:["fossil","fuel","cave","to dig"],ci:0},
+  {n:264,q:"A fire built by humans for cooking, warmth, or light:",opts:["a campfire","a fossil","a cave","a wheel"],ci:0},
+  {n:265,q:"Choose the right translation. 'Never occurred to you':",opts:["я никогда не думал об этом","я никогда рассказывал об этом","я никогда не слышал о таком","я никогда не писал об этом"],ci:0},
+  {n:266,q:"Which phrase means you completely agree with someone?",opts:["I couldn't agree more","I have to disagree","I'm really not sure I agree","No offense, but I just don't agree"],ci:0},
+  {n:267,q:"Which of the following expressions shows agreement?",opts:["I agree with you on that one","No offense, but I just don't agree","I'm really not sure I agree","I guess we'll have to disagree"],ci:0},
+  {n:268,q:"A country in which a leader or political party has complete power:",opts:["a dictatorship","a democracy","a constitution","a legislature"],ci:0},
+  {n:269,q:"'There are both pros and cons to compulsory voting' means:",opts:["it causes both positive and negative results","it's always a good idea","it causes only negative results","it's causing only positive results"],ci:0},
+  {n:270,q:"'There's more to something than meets the eye' means it may be:",opts:["more complicated than you had imagined","have qualified employees","easy to drink","stay warm"],ci:0},
+  {n:271,q:"An opportunity to choose people to serve in government positions:",opts:["An election","A government","A coup","A struggle"],ci:0},
+  {n:272,q:"According to the laws and principles of our country's ___, the state collects taxes:",opts:["constitution","an election","a representative","trade"],ci:0},
+  {n:273,q:"Changing something that's illegal into something legal:",opts:["decriminalization","force","election","struggle"],ci:0},
+  {n:274,q:"Make people do something they don't want to do:",opts:["force","gang","trade","constitution"],ci:0},
+  {n:275,q:"A group of criminals that work together:",opts:["Gang","Trade","Citizens","Unwillingness"],ci:0},
+  {n:276,q:"Have a difficult time doing something:",opts:["struggle","urge","encourage","pointing"],ci:0},
+  {n:277,q:"Choose a warning:",opts:["Caution","Peace","In favor","Cave"],ci:0},
+  {n:278,q:"Choose a warning:",opts:["Beware","Safe","Float","Peace"],ci:0},
+  {n:279,q:"'Deciduous trees' are trees that once a year:",opts:["lose their leaves","lose their needles","require little water","don't lose their leaves"],ci:0},
+  {n:280,q:"'Settled' means:",opts:["came to live","climbed","travelled","a swamp"],ci:0},
+  {n:281,q:"Choose the synonym. A marsh:",opts:["a swamp","a desert","a plain","a glacier"],ci:0},
+  {n:282,q:"'Elevation' describes how ___ a mountain is:",opts:["high","cold","dangerous","warning"],ci:0},
+  {n:283,q:"If you ask someone if something 'is worth it,' you want to know if:",opts:["he or she recommends it or not","it's affordable or not","it's easy to do","it's dangerous"],ci:0},
+  {n:284,q:"'I have no clue' means that:",opts:["you don't know","you don't have","you are happy","you are sure"],ci:0},
+  {n:285,q:"All swimmers, get out of the water! Two ___ have been seen swimming near the beach:",opts:["sharks","mosquitos","scorpions","itchy plants"],ci:0},
+  {n:286,q:"It's very big and is made of ice:",opts:["A glacier","A valley","A swamp","A source"],ci:0},
+  {n:287,q:"It's obvious he's only interested in ___ money:",opts:["making","to make","make","made"],ci:0},
+  {n:288,q:"Peter was delighted ___ a former colleague at the conference:",opts:["to meet","meeting","meet","meets"],ci:0},
+  {n:289,q:"Jack sent a report to the Chairman instead of ___ the meeting:",opts:["attending","to attend","attend","attended"],ci:0},
+  {n:290,q:"A lot of people dislike ___ at night:",opts:["driving","to drive","drive","driven"],ci:0},
+  {n:291,q:"I intend ___ to my boss about your complaint:",opts:["to speak","speaking","speak","spoken"],ci:0},
+  {n:292,q:"I can't stand ___ this early:",opts:["waking up","to wake up","to wakes up","to woking up"],ci:0},
+  {n:293,q:"I can't help ___ with you:",opts:["falling","To fall","To falling","Falls"],ci:0},
+  {n:294,q:"I hope the new government can establish ___:",opts:["peace","a peace","the peace","peaces"],ci:0},
+  {n:295,q:"You can find a lot of ___ online about politics:",opts:["information","the information","a informations","an information"],ci:0},
+  {n:296,q:"Choose the right variant. ___ a global problem:",opts:["Poverty is","Poverty are","Poverties are","A poverty is"],ci:0},
+  {n:297,q:"Experts presented their ideas for improving the system of ___ in a live debate:",opts:["education","the education","educations","an education"],ci:0},
+  {n:298,q:"Generally against changes to political, social, or religious customs and traditions:",opts:["Conservative","Liberal","Independent","Moderate"],ci:0},
+  {n:299,q:"More people are living in poverty now because they can't find ___:",opts:["work","the work","a work","works"],ci:0},
+  {n:300,q:"Choose the right variant. Jane's saving money ___ a new car:",opts:["to buy","to buying","to bought","buy"],ci:0},
+];
+
+const LABELS=['A','B','C','D'];
+let state={screen:'menu',count:30,answerMode:'study',orderMode:'random',quizQ:[],current:0,selected:null,confirmed:false,score:0,answers:[],reviewIdx:0};
+
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startQuiz(){
+  let qs=state.orderMode==='random'?shuffle(questions):[...questions];
+  qs=qs.slice(0,state.count).map(q=>{
+    if(state.answerMode==='exam'){
+      const correct=q.opts[q.ci];
+      const sh=shuffle(q.opts);
+      return{n:q.n,q:q.q,opts:sh,ci:sh.indexOf(correct)};
+    }
+    return{...q};
+  });
+  state={...state,screen:'quiz',quizQ:qs,current:0,selected:null,confirmed:false,score:0,answers:[]};
+  render();
+}
+
+function confirm(){
+  if(state.selected===null)return;
+  const qItem=state.quizQ[state.current];
+  const correct=state.selected===qItem.ci;
+  state.score+=correct?1:0;
+  state.answers.push({q:qItem,chosen:state.selected,correct});
+  state.confirmed=true;render();
+}
+
+function next(){
+  if(state.current+1>=state.quizQ.length){state.screen='result';}
+  else{state.current++;state.selected=null;state.confirmed=false;}
+  render();
+}
+
+function render(){
+  const app=document.getElementById('app');
+  if(state.screen==='menu')renderMenu(app);
+  else if(state.screen==='quiz')renderQuiz(app);
+  else if(state.screen==='result')renderResult(app);
+  else if(state.screen==='review')renderReview(app);
+}
+
+function renderMenu(app){
+  const counts=[10,20,30,50,101];
+  app.innerHTML=`
+  <div style="text-align:center;margin-bottom:28px">
+    <div style="font-size:52px;margin-bottom:10px">🇬🇧</div>
+    <h1>English</h1>
+    <p class="subtitle">Вопросы 200–300 · 101 вопрос</p>
+  </div>
+  <div class="card">
+    <p class="section-label">Количество вопросов:</p>
+    <div class="count-row">
+      ${counts.map(n=>`<button class="count-btn ${state.count===n?'active':''}" onclick="state.count=${n};render()">${n===101?'Все':n}</button>`).join('')}
+    </div>
+    <div class="mode-row" style="margin-top:18px">
+      <button class="mode-btn study ${state.answerMode==='study'?'active':''}" onclick="state.answerMode='study';render()">📖 Учёба<small>ответы как в билетах</small></button>
+      <button class="mode-btn exam ${state.answerMode==='exam'?'active':''}" onclick="state.answerMode='exam';render()">🎯 Экзамен<small>ответы перемешаны</small></button>
+    </div>
+  </div>
+  <button class="start-btn btn-primary" onclick="state.orderMode='random';startQuiz()">🔀 Случайные вопросы</button>
+  <button class="start-btn btn-secondary" style="border:1px solid rgba(255,255,255,0.15)" onclick="state.orderMode='order';startQuiz()">📋 По порядку (200→300)</button>
+  <p class="hint">⏱ 30 мин на 30 вопросов на реальном экзамене</p>`;
+}
+
+function renderQuiz(app){
+  const q=state.quizQ[state.current];
+  const total=state.quizQ.length;
+  const pct=(state.current/total)*100;
+  const optsHTML=q.opts.map((opt,i)=>{
+    let cls='';
+    if(state.confirmed){if(i===q.ci)cls='correct';else if(i===state.selected)cls='wrong';}
+    else if(state.selected===i)cls='selected';
+    const icon=state.confirmed?(i===q.ci?'<span class="icon">✓</span>':(i===state.selected?'<span class="icon">✗</span>':'')):'';
+    return`<button class="option-btn ${cls}" onclick="if(!state.confirmed){state.selected=${i};render()}" ${state.confirmed?'disabled':''}>
+      <span class="label-badge">${LABELS[i]}</span><span>${opt}</span>${icon}
+    </button>`;
+  }).join('');
+  const fb=state.confirmed?`<div class="feedback ${state.selected===q.ci?'ok':'bad'}">${state.selected===q.ci?'✓ Правильно!':`✗ Неверно. Правильный ответ: <b>${q.opts[q.ci]}</b>`}</div>`:'';
+  const btn=!state.confirmed
+    ?`<button class="action-btn btn-primary" onclick="confirm()" ${state.selected===null?'disabled':''}>Проверить</button>`
+    :`<button class="action-btn btn-primary" onclick="next()">${state.current+1<total?'Следующий →':'Завершить тест'}</button>`;
+  app.innerHTML=`
+  <div class="progress-info"><span>${state.current+1} / ${total}</span><span class="score">✓ ${state.score} правильно</span></div>
+  <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+  <div class="card"><div class="qnum">Вопрос №${q.n}</div><p class="question-text">${q.q}</p></div>
+  ${optsHTML}${fb}${btn}`;
+}
+
+function renderResult(app){
+  const total=state.quizQ.length;
+  const pct=Math.round((state.score/total)*100);
+  const wrong=state.answers.filter(a=>!a.correct);
+  const emoji=pct>=90?'🏆':pct>=70?'🎯':pct>=50?'📚':'💪';
+  const label=pct>=90?'Отлично!':pct>=70?'Хорошо!':pct>=50?'Удовлетворительно':'Нужно повторить';
+  const color=pct>=90?'#22c55e':pct>=70?'#3b82f6':pct>=50?'#f59e0b':'#ef4444';
+  const reviewBtn=wrong.length>0?`<button class="result-btn" style="background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);margin-bottom:10px" onclick="state.screen='review';state.reviewIdx=0;render()">📖 Разбор ошибок (${wrong.length})</button>`:'';
+  app.innerHTML=`<div class="card result-center">
+    <div class="result-emoji">${emoji}</div>
+    <div class="result-pct" style="color:${color}">${pct}%</div>
+    <div class="result-label">${label}</div>
+    <div class="stats">
+      <div><div class="stat-val" style="color:#22c55e">${state.score}</div><div class="stat-lbl">правильно</div></div>
+      <div class="stat-div"></div>
+      <div><div class="stat-val" style="color:#ef4444">${total-state.score}</div><div class="stat-lbl">ошибок</div></div>
+      <div class="stat-div"></div>
+      <div><div class="stat-val" style="color:#60a5fa">${total}</div><div class="stat-lbl">всего</div></div>
+    </div>
+    ${reviewBtn}
+    <button class="result-btn btn-primary" onclick="startQuiz()">🔀 Новый тест</button>
+    <button class="result-btn" style="background:rgba(255,255,255,0.06);color:#94a3b8;border:1px solid rgba(255,255,255,0.1);margin-top:10px" onclick="state.screen='menu';render()">Главное меню</button>
+  </div>`;
+}
+
+function renderReview(app){
+  const wrong=state.answers.filter(a=>!a.correct);
+  const ra=wrong[state.reviewIdx];
+  const optsHTML=ra.q.opts.map((opt,i)=>{
+    let cls=i===ra.q.ci?'correct':i===ra.chosen?'wrong':'';
+    const icon=i===ra.q.ci?'<span class="icon">✓</span>':(i===ra.chosen?'<span class="icon">✗</span>':'');
+    return`<div class="option-btn ${cls}" style="cursor:default"><span class="label-badge">${LABELS[i]}</span><span>${opt}</span>${icon}</div>`;
+  }).join('');
+  app.innerHTML=`
+  <div class="review-nav">
+    <button class="back-btn" onclick="state.screen='result';render()">← Назад</button>
+    <span style="color:#64748b;font-size:13px">Ошибка ${state.reviewIdx+1} из ${wrong.length}</span>
+  </div>
+  <div class="card"><div class="qnum">Вопрос №${ra.q.n}</div><p class="question-text">${ra.q.q}</p></div>
+  ${optsHTML}
+  <div class="nav-btns">
+    <button class="nav-btn" style="background:rgba(255,255,255,0.08);color:#94a3b8" onclick="state.reviewIdx--;render()" ${state.reviewIdx===0?'disabled':''}>← Предыдущая</button>
+    <button class="nav-btn btn-primary" onclick="state.reviewIdx++;render()" ${state.reviewIdx+1>=wrong.length?'disabled':''}>Следующая →</button>
+  </div>`;
+}
+
+render();
+</script>
+</body>
+</html>
